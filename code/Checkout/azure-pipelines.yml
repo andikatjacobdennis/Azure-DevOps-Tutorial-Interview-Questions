@@ -1,0 +1,18 @@
+# Checkout restores OrderApp.Discounts from the orderapp feed and runs.
+trigger:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - task: UseDotNet@2
+    displayName: Use .NET 10
+    inputs:
+      version: 10.x
+
+  - task: NuGetAuthenticate@1
+    displayName: Sign in to Azure Artifacts
+
+  - script: dotnet run --project src/Checkout/Checkout.csproj
+    displayName: Restore and run Checkout

@@ -1,0 +1,80 @@
+# CI for OrderApp: build and test with the shared template, report the version, and a smoke check in Azure.
+trigger:
+  branches:
+    include:
+      - main
+
+parameters:
+  - name: configuration
+    displayName: Configuration
+    type: string
+    default: Release
+    values:
+      - Release
+      - Debug
+
+variables:
+  - group: orderapp-settings
+  - name: NUGET_PACKAGES
+    value: $(Pipeline.Workspace)/.nuget/packages
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: Build
+    jobs:
+      - job: BuildAndTest
+        steps:
+          - template: templates/build-test.yml
+            parameters:
+              configuration: ${{ parameters.configuration }}
+              coverageMin: 80
+
+          - pwsh: |
+              $version = "$(majorMinor).$(Build.BuildId)"
+              Write-Host "Version: $version"
+              Write-Host "##vso[task.setvariable variable=appVersion;isOutput=true]$version"
+            name: setVersion
+            displayName: Set the version
+
+  - stage: Report
+    dependsOn: Build
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    variables:
+      appVersion: $[ stageDependencies.Build.BuildAndTest.outputs['setVersion.appVersion'] ]
+    jobs:
+      - job: Show
+        steps:
+          - checkout: none
+          - script: echo "OrderApp $(appVersion) passed its tests on $(Build.SourceBranchName)"
+            displayName: Show the version
+
+  - stage: Smoke
+    dependsOn: Build
+    jobs:
+      - job: UseSecrets
+        steps:
+          - checkout: none
+
+          - task: AzureCLI@2
+            displayName: Sign in to Azure with no secret
+            inputs:
+              azureSubscription: orderapp-azure
+              scriptType: pscore
+              scriptLocation: inlineScript
+              inlineScript: az group show --name rg-orderapp-tutorial --query "{name:name, location:location}" --output table
+
+          - task: AzureKeyVault@2
+            displayName: Read the payment key from Key Vault
+            inputs:
+              azureSubscription: orderapp-azure
+              KeyVaultName: kv-orderapp-wrteq
+              SecretsFilter: PaymentApiKey
+
+          - pwsh: |
+              Write-Host "The key is: $env:PAYMENT_KEY"
+              Write-Host "Key length: $($env:PAYMENT_KEY.Length) characters"
+            displayName: Use the key
+            env:
+              PAYMENT_KEY: $(PaymentApiKey)

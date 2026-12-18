@@ -1,0 +1,47 @@
+# The steps every OrderApp pipeline shares: build, test, coverage and the coverage gate.
+parameters:
+  - name: configuration
+    type: string
+    default: Release
+  - name: coverageMin
+    type: number
+    default: 80
+
+steps:
+  - task: UseDotNet@2
+    displayName: Use .NET 10
+    inputs:
+      version: 10.x
+
+  - task: Cache@2
+    displayName: Cache NuGet packages
+    inputs:
+      key: 'nuget | "$(Agent.OS)" | **/*.csproj'
+      path: $(NUGET_PACKAGES)
+
+  - script: dotnet build OrderApp.slnx -c ${{ parameters.configuration }}
+    displayName: Build (${{ parameters.configuration }})
+
+  - task: DotNetCoreCLI@2
+    displayName: Test
+    inputs:
+      command: test
+      projects: OrderApp.slnx
+      arguments: -c ${{ parameters.configuration }} --no-build --collect "Code Coverage;Format=cobertura"
+      publishTestResults: true
+
+  - task: PublishCodeCoverageResults@2
+    displayName: Publish code coverage
+    condition: succeededOrFailed()
+    inputs:
+      summaryFileLocation: $(Agent.TempDirectory)/**/*.cobertura.xml
+
+  - pwsh: |
+      $file = Get-ChildItem '$(Agent.TempDirectory)' -Recurse -Filter *.cobertura.xml | Select-Object -First 1
+      $rate = [math]::Round([double]([xml](Get-Content $file.FullName)).coverage.'line-rate' * 100, 1)
+      Write-Host "Line coverage: $rate %"
+      if ($rate -lt ${{ parameters.coverageMin }}) {
+        Write-Host "##vso[task.logissue type=error]Line coverage is $rate %, below ${{ parameters.coverageMin }} %."
+        exit 1
+      }
+    displayName: Coverage gate (${{ parameters.coverageMin }} %)

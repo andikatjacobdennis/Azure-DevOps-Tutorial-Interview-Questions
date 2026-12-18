@@ -1,0 +1,30 @@
+# Nightly: build and test both configurations of main with the same template.
+trigger: none
+pr: none
+
+schedules:
+  - cron: '0 2 * * *'
+    displayName: Every night at 02:00 UTC
+    branches:
+      include:
+        - main
+    always: false
+
+variables:
+  NUGET_PACKAGES: $(Pipeline.Workspace)/.nuget/packages
+
+pool:
+  vmImage: ubuntu-latest
+
+jobs:
+  - job: Test
+    strategy:
+      matrix:
+        Debug:
+          configuration: Debug
+        Release:
+          configuration: Release
+    steps:
+      - template: templates/build-test.yml
+        parameters:
+          configuration: $(configuration)

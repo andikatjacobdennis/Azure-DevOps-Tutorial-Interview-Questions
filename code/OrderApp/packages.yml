@@ -1,0 +1,39 @@
+# Packs OrderApp.Discounts and publishes it to the orderapp feed. Run by hand with a new version each time.
+trigger: none
+pr: none
+
+parameters:
+  - name: version
+    displayName: Package version
+    type: string
+    default: 1.0.0
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  feedUrl: https://pkgs.dev.azure.com/AjdcodeTutorial/OrderApp/_packaging/orderapp/nuget/v3/index.json
+
+steps:
+  - task: UseDotNet@2
+    displayName: Use .NET 10
+    inputs:
+      version: 10.x
+
+  - script: >
+      dotnet pack src/OrderApp.Discounts/OrderApp.Discounts.csproj -c Release
+      -p:PackageVersion=${{ parameters.version }}
+      -o $(Build.ArtifactStagingDirectory)/packages
+    displayName: Pack OrderApp.Discounts ${{ parameters.version }}
+
+  - task: PublishPipelineArtifact@1
+    displayName: Keep the package with this run
+    inputs:
+      targetPath: $(Build.ArtifactStagingDirectory)/packages
+      artifact: packages
+
+  - task: NuGetAuthenticate@1
+    displayName: Sign in to Azure Artifacts
+
+  - script: dotnet nuget push "$(Build.ArtifactStagingDirectory)/packages/*.nupkg" --source $(feedUrl) --api-key az
+    displayName: Push to the orderapp feed
