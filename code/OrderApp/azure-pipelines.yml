@@ -1,4 +1,4 @@
-# CI for OrderApp: build and test with the shared template, report the version, and a smoke check in Azure.
+# CI/CD for OrderApp: build and test once, then deploy the same build to dev, and to prod after an approval.
 trigger:
   branches:
     include:
@@ -37,6 +37,28 @@ stages:
               Write-Host "##vso[task.setvariable variable=appVersion;isOutput=true]$version"
             name: setVersion
             displayName: Set the version
+
+          - script: dotnet publish src/OrderApp/OrderApp.csproj -c Release -o $(Build.ArtifactStagingDirectory)/site
+            displayName: Publish the web app
+
+          - task: ArchiveFiles@2
+            displayName: Zip the web app
+            inputs:
+              rootFolderOrFile: $(Build.ArtifactStagingDirectory)/site
+              includeRootFolder: false
+              archiveFile: $(Build.ArtifactStagingDirectory)/app/orderapp.zip
+
+          - task: PublishPipelineArtifact@1
+            displayName: Keep the app with this run
+            inputs:
+              targetPath: $(Build.ArtifactStagingDirectory)/app
+              artifact: app
+
+          - task: PublishPipelineArtifact@1
+            displayName: Keep the infrastructure files with this run
+            inputs:
+              targetPath: infra
+              artifact: infra
 
   - stage: Report
     dependsOn: Build
@@ -78,3 +100,34 @@ stages:
             displayName: Use the key
             env:
               PAYMENT_KEY: $(PaymentApiKey)
+
+  # Build once, deploy many: both environments get the same artifacts from the Build stage.
+  - stage: DeployDev
+    displayName: Deploy to dev
+    dependsOn: Build
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: Deploy
+        environment: orderapp-dev
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - template: templates/deploy.yml
+                  parameters:
+                    environmentName: dev
+
+  # The approval is set on the orderapp-prod environment, not here in the YAML.
+  - stage: DeployProd
+    displayName: Deploy to prod
+    dependsOn: DeployDev
+    jobs:
+      - deployment: Deploy
+        environment: orderapp-prod
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - template: templates/deploy.yml
+                  parameters:
+                    environmentName: prod

@@ -13,6 +13,7 @@ Back to the [README](README.md).
 - [Video 5: Advanced YAML and reusable pipelines](#video-5) (5 questions)
 - [Video 6: Identities, secrets and secretless sign-in](#video-6) (5 questions)
 - [Video 7: Packages: Azure Artifacts and GitHub Packages](#video-7) (5 questions)
+- [Video 8: CD, infrastructure as code and deployment strategies](#video-8) (6 questions)
 
 <a id="video-1"></a>
 
@@ -420,6 +421,78 @@ Follow the code. If your code and pipelines are in Azure DevOps, use Azure Artif
 - Used by other apps, with a PackageReference
 
 A pipeline artifact is the files from one run, like a built app. Later stages and deployments use it. A package has a name and a version, and lives in a feed. Other apps use it, by asking for that version.
+
+<a id="video-8"></a>
+
+## Video 8: CD, infrastructure as code and deployment strategies
+
+### 39. Why use infrastructure as code, instead of creating resources in the portal?
+
+**In short: Repeatable, reviewed, no drift.**
+
+- The same file makes dev and prod
+- Reviewed in a pull request, with history
+- Desired state: re-run to fix drift
+- what-if shows changes before they happen
+- Easy to delete and create again
+
+Infrastructure as code makes every environment the same, because one file makes them all. Changes are reviewed in a pull request, and Git keeps the history. If someone changes a resource by hand, running the file again puts it back. That is called fixing drift. And what-if shows the changes before they happen.
+
+### 40. Where do you put a manual approval in a YAML pipeline?
+
+**In short: On the environment.**
+
+- Approvals and checks belong to the environment
+- Not in the YAML file
+- A pull request cannot remove them
+- The deployment job names the environment
+
+On the environment, not in the YAML. The deployment job names the environment, and every run that deploys there must pass its checks. Because the checks are not in the file, a pull request cannot remove them.
+
+### 41. What is the difference between deploying and releasing a feature?
+
+**In short: Deploy the code, release the feature.**
+
+- Deploy: the new code is on the servers
+- Release: users can use it
+- Feature flags separate the two
+- Turn off in seconds, with no rollback
+- Remove old flags when done
+
+Deploying puts the code on the servers. Releasing lets users use it. With a feature flag, you deploy the code turned off, and release it later by turning the flag on. If it goes wrong, you turn it off in seconds, with no rollback. And remove old flags when you are done with them.
+
+### 42. What is the difference between blue-green and canary deployments?
+
+**In short: All at once, or a few first.**
+
+- Blue-green: two copies, switch all traffic
+- Roll back by switching back
+- Canary: a small share of users first
+- Watch, then increase step by step
+
+Blue-green keeps two full copies, and switches all traffic at once. You roll back by switching back. Canary sends a small share of users to the new version first. If the numbers look good, you increase it, step by step.
+
+### 43. A release to prod is bad. How do you roll back?
+
+**In short: Redeploy the last good artifact.**
+
+- Turn off the feature flag, if there is one
+- Or rerun the prod stage of the last good run
+- With slots: swap back
+- Then fix forward through a pull request
+
+First, if the change is behind a feature flag, turn it off. If not, redeploy the last good artifact: rerun the prod stage of the last good run. With deployment slots, swap back. Then fix the problem through a normal pull request.
+
+### 44. What is the difference between continuous delivery and continuous deployment?
+
+**In short: Who presses the button.**
+
+- Continuous delivery: every change can go to prod
+- A person approves the last step
+- Continuous deployment: every good change goes to prod
+- No person in the way, so tests and checks must be strong
+
+With continuous delivery, every change is ready for prod, but a person approves the last step, like Alice did. With continuous deployment, every change that passes the checks goes to prod by itself. That needs strong tests and checks, because nobody looks first.
 
 ---
 

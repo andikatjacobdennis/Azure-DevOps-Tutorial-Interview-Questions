@@ -1,0 +1,47 @@
+# Deploys one environment: the infrastructure first (Bicep), then the app, then a quick check.
+# Used by the deployment jobs in azure-pipelines.yml. The artifacts "app" and "infra" are downloaded for us.
+parameters:
+  - name: environmentName
+    type: string
+
+steps:
+  - task: AzureCLI@2
+    displayName: Create or update the ${{ parameters.environmentName }} infrastructure (Bicep)
+    inputs:
+      azureSubscription: orderapp-azure
+      scriptType: pscore
+      scriptLocation: inlineScript
+      inlineScript: |
+        $store = az deployment group create --resource-group rg-orderapp-tutorial `
+          --name orderapp-shared --template-file $(Pipeline.Workspace)/infra/shared.bicep `
+          --query properties.outputs.appConfigName.value --output tsv
+        $out = az deployment group create --resource-group rg-orderapp-tutorial `
+          --name orderapp-${{ parameters.environmentName }} --template-file $(Pipeline.Workspace)/infra/main.bicep `
+          --parameters environmentName=${{ parameters.environmentName }} appConfigName=$store `
+          --query properties.outputs --output json | ConvertFrom-Json
+        Write-Host "Web app: $($out.appName.value)"
+        Write-Host "##vso[task.setvariable variable=appName]$($out.appName.value)"
+        Write-Host "##vso[task.setvariable variable=appUrl]$($out.appUrl.value)"
+
+  - task: AzureWebApp@1
+    displayName: Deploy OrderApp $(Build.BuildNumber) to ${{ parameters.environmentName }}
+    inputs:
+      azureSubscription: orderapp-azure
+      appType: webAppLinux
+      appName: $(appName)
+      package: $(Pipeline.Workspace)/app/*.zip
+      appSettings: -APP_VERSION $(Build.BuildNumber)
+
+  - pwsh: |
+      # A free web app can take a minute to wake up, so try a few times.
+      foreach ($try in 1..10) {
+        try {
+          $version = Invoke-RestMethod "$(appUrl)/version"
+          $total = Invoke-RestMethod "$(appUrl)/total?amount=100"
+          break
+        } catch { Start-Sleep -Seconds 15 }
+      }
+      Write-Host "Running version: $version"
+      Write-Host "/total?amount=100 returns: $total"
+      if ($total -ne 90) { throw "Expected 90, got $total" }
+    displayName: Check the ${{ parameters.environmentName }} website

@@ -46,7 +46,8 @@ an order of **100** costs **90**.
 | 5 | The build steps are written once and shared | templates, variables, stages, matrix, caching |
 | 6 | A payment key is used, and never shown | service connections, workload identity federation, Key Vault |
 | 7 | The discount rules become a package for another team | Azure Artifacts, views, versions |
-| 8 to 12 | Deploy, GitHub Actions, security, monitoring, agentic DevOps | coming next |
+| 8 | The app goes to dev, then to prod after an approval | Bicep, environments, approvals, feature flags, rollback |
+| 9 to 12 | GitHub Actions, security, monitoring, agentic DevOps | coming next |
 
 ## The videos
 
@@ -59,7 +60,7 @@ an order of **100** costs **90**.
 | 5 | Advanced YAML and reusable pipelines | [05-yaml](labs/05-yaml.md) | [templates](code/OrderApp/templates), [nightly.yml](code/OrderApp/nightly.yml) |
 | 6 | Identities, secrets and secretless sign-in | [06-secrets](labs/06-secrets.md) | [azure-pipelines.yml](code/OrderApp/azure-pipelines.yml) (Smoke stage) |
 | 7 | Packages: Azure Artifacts and GitHub Packages | [07-packages](labs/07-packages.md) | [packages.yml](code/OrderApp/packages.yml), [Checkout](code/Checkout) |
-| 8 | CD, infrastructure as code and deployment strategies | coming soon | |
+| 8 | CD, infrastructure as code and deployment strategies | [08-deploy](labs/08-deploy.md) | [infra](code/OrderApp/infra), [deploy.yml](code/OrderApp/templates/deploy.yml) |
 | 9 | GitHub Actions and Azure DevOps together | coming soon | |
 | 10 | Security and compliance | coming soon | |
 | 11 | Monitoring with Application Insights and KQL | coming soon | |
@@ -87,6 +88,7 @@ own feed first ([lab 7](labs/07-packages.md)) and change the feed address in `nu
 | **Free** | Azure DevOps free tier: 5 Basic users, 1,800 hosted pipeline minutes a month, 2 GiB of Artifacts |
 | **Free within quota** | Free, as long as you stay inside the free amounts |
 | **Optional, may cost money** | A few cents of Azure. Each such lab ends with clean-up steps |
+| **Free, with clean-up** | Free Azure tiers (F1 web apps, free App Configuration). Delete the resource group at the end |
 
 <a id="more-interview-revision"></a>
 
