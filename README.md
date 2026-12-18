@@ -47,7 +47,8 @@ an order of **100** costs **90**.
 | 6 | A payment key is used, and never shown | service connections, workload identity federation, Key Vault |
 | 7 | The discount rules become a package for another team | Azure Artifacts, views, versions |
 | 8 | The app goes to dev, then to prod after an approval | Bicep, environments, approvals, feature flags, rollback |
-| 9 to 12 | GitHub Actions, security, monitoring, agentic DevOps | coming next |
+| 9 | The code moves to GitHub; every change links back to Boards | GitHub Actions, OpenID Connect, rulesets, AB# links |
+| 10 to 12 | Security, monitoring, agentic DevOps | coming next |
 
 ## The videos
 
@@ -61,7 +62,7 @@ an order of **100** costs **90**.
 | 6 | Identities, secrets and secretless sign-in | [06-secrets](labs/06-secrets.md) | [azure-pipelines.yml](code/OrderApp/azure-pipelines.yml) (Smoke stage) |
 | 7 | Packages: Azure Artifacts and GitHub Packages | [07-packages](labs/07-packages.md) | [packages.yml](code/OrderApp/packages.yml), [Checkout](code/Checkout) |
 | 8 | CD, infrastructure as code and deployment strategies | [08-deploy](labs/08-deploy.md) | [infra](code/OrderApp/infra), [deploy.yml](code/OrderApp/templates/deploy.yml) |
-| 9 | GitHub Actions and Azure DevOps together | coming soon | |
+| 9 | GitHub Actions and Azure DevOps together | [09-github](labs/09-github.md) | [workflows](code/OrderApp-GitHub/.github/workflows), [OrderApp on GitHub](https://github.com/andikatjacobdennis/OrderApp) |
 | 10 | Security and compliance | coming soon | |
 | 11 | Monitoring with Application Insights and KQL | coming soon | |
 | 12 | Agentic DevOps and the exam recap | coming soon | |
@@ -89,6 +90,7 @@ own feed first ([lab 7](labs/07-packages.md)) and change the feed address in `nu
 | **Free within quota** | Free, as long as you stay inside the free amounts |
 | **Optional, may cost money** | A few cents of Azure. Each such lab ends with clean-up steps |
 | **Free, with clean-up** | Free Azure tiers (F1 web apps, free App Configuration). Delete the resource group at the end |
+| **Free on a public repo** | GitHub Actions minutes and rulesets are free on public repositories |
 
 <a id="more-interview-revision"></a>
 

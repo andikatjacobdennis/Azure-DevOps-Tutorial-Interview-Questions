@@ -1,0 +1,29 @@
+# Azure Pipelines can build code that lives in GitHub, too. Same build and tests as the Actions workflow.
+trigger:
+  branches:
+    include:
+      - main
+
+pr:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - task: UseDotNet@2
+    displayName: Use .NET 10
+    inputs:
+      version: 10.x
+
+  - script: dotnet build OrderApp.slnx -c Release
+    displayName: Build
+
+  - task: DotNetCoreCLI@2
+    displayName: Test
+    inputs:
+      command: test
+      projects: OrderApp.slnx
+      arguments: -c Release --no-build

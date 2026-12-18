@@ -1,0 +1,73 @@
+# CI/CD for OrderApp in GitHub Actions: build and test every push and pull request,
+# then deploy main to the dev web app in Azure, with no secret (OpenID Connect).
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# The GITHUB_TOKEN may only read the code, unless a job asks for more.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+
+  deploy-dev:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: dev
+      url: https://app-orderapp-dev-fmsmrraltt4es.azurewebsites.net
+    permissions:
+      id-token: write   # lets this job ask GitHub for an OpenID Connect token
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: app
+          path: app
+
+      - name: Sign in to Azure with no secret
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Read the payment key from Key Vault
+        run: |
+          key=$(az keyvault secret show --vault-name kv-orderapp-wrteq --name PaymentApiKey --query value -o tsv)
+          echo "::add-mask::$key"
+          echo "The key is: $key"
+          echo "Key length: ${#key} characters"
+
+      - name: Deploy OrderApp to dev
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: app-orderapp-dev-fmsmrraltt4es
+          package: app
+
+      - name: Set the version
+        run: az webapp config appsettings set -g rg-orderapp-tutorial -n app-orderapp-dev-fmsmrraltt4es --settings APP_VERSION=github-${{ github.run_number }} -o none
+
+      - name: Check the dev website
+        shell: pwsh
+        run: |
+          $url = "https://app-orderapp-dev-fmsmrraltt4es.azurewebsites.net"
+          $want = "github-${{ github.run_number }}"
+          # The app restarts after a new setting, so wait until it runs this version.
+          foreach ($try in 1..12) {
+            try { $version = Invoke-RestMethod "$url/version"; if ($version -eq $want) { break } } catch { }
+            Start-Sleep -Seconds 15
+          }
+          $total = Invoke-RestMethod "$url/total?amount=100"
+          Write-Host "Running version: $version"
+          Write-Host "/total?amount=100 returns: $total"
+          if ($version -ne $want) { throw "Expected version $want, got $version" }
+          if ($total -ne 90) { throw "Expected 90, got $total" }

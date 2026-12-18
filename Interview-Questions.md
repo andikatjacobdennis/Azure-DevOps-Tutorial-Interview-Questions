@@ -14,6 +14,7 @@ Back to the [README](README.md).
 - [Video 6: Identities, secrets and secretless sign-in](#video-6) (5 questions)
 - [Video 7: Packages: Azure Artifacts and GitHub Packages](#video-7) (5 questions)
 - [Video 8: CD, infrastructure as code and deployment strategies](#video-8) (6 questions)
+- [Video 9: GitHub Actions and Azure DevOps together](#video-9) (6 questions)
 
 <a id="video-1"></a>
 
@@ -493,6 +494,81 @@ First, if the change is behind a feature flag, turn it off. If not, redeploy the
 - No person in the way, so tests and checks must be strong
 
 With continuous delivery, every change is ready for prod, but a person approves the last step, like Alice did. With continuous deployment, every change that passes the checks goes to prod by itself. That needs strong tests and checks, because nobody looks first.
+
+<a id="video-9"></a>
+
+## Video 9: GitHub Actions and Azure DevOps together
+
+### 45. How do you share the same steps between many workflows in GitHub Actions?
+
+**In short: Reusable workflows and composite actions.**
+
+- Reusable workflow: whole jobs, on: workflow_call
+- Called with uses: at the job level
+- Composite action: a few steps, used like any action
+- Both are like templates in Azure Pipelines
+
+There are two ways. A reusable workflow shares whole jobs. Its trigger is workflow call, and you call it with uses, at the job level. A composite action shares a few steps, and you use it like any other action. Both are like templates in Azure Pipelines.
+
+### 46. How can GitHub Actions deploy to Azure without storing a secret?
+
+**In short: A federated credential.**
+
+- Give the job permission id-token: write
+- Entra trusts GitHub's tokens for one exact subject
+- The subject names the repo and environment or branch
+- azure/login swaps the token for an Azure token
+- Nothing to leak, nothing to rotate
+
+With OpenID Connect. The job gets id token write. In Microsoft Entra, a federated credential trusts GitHub's tokens, but only for one exact subject, like this repo and the environment dev. Azure login swaps GitHub's token for an Azure token. There is no password to leak, and nothing to rotate.
+
+### 47. What is the difference between branch protection rules and rulesets in GitHub?
+
+**In short: Rulesets are the newer, wider way.**
+
+- Both protect branches: pull requests, checks, no force push
+- Rulesets also cover tags and many repos
+- Rulesets can be turned off without deleting them
+- A clear bypass list
+- Several rulesets can apply at once
+
+Both protect a branch: require pull requests and checks, and block force pushes. Rulesets are newer and wider. They also cover tags, and many repos at once. You can turn one off without deleting it. They have a clear bypass list, and several rulesets can apply together.
+
+### 48. How do you link GitHub commits and pull requests to Azure Boards work items?
+
+**In short: The Azure Boards app and AB#.**
+
+- Install the Azure Boards app on chosen repos
+- Add the GitHub connection in Project settings
+- Write AB# and the ID in a commit or PR
+- Fixes AB# moves the item to done
+- Links show on the work item and in GitHub
+
+Install the Azure Boards app on the GitHub repos you need, and add the GitHub connection in the project settings. Then write AB hash and the work item ID in a commit message or a pull request. Fixes AB hash moves the item to done when the pull request is merged.
+
+### 49. Your code is in GitHub. Do you use GitHub Actions or Azure Pipelines?
+
+**In short: It depends on the team.**
+
+- Actions: close to the code, huge Marketplace, simple
+- Pipelines: environments with many checks, Test Plans, classic releases
+- Both: OIDC to Azure, YAML, templates, approvals
+- Both report checks to GitHub
+- Many teams mix them while they move
+
+Both work well. GitHub Actions is close to the code, simple, and has a huge Marketplace. Azure Pipelines has richer checks on environments, Test Plans, and supports old classic releases. Both use YAML, templates, approvals and OpenID Connect to Azure, and both report checks to GitHub. Many teams use both while they move from one to the other.
+
+### 50. A step must use a secret. How do you make sure it does not show in the log?
+
+**In short: Masking, and least exposure.**
+
+- Secrets from the secrets store are masked
+- Values read at run time: echo ::add-mask::
+- Pass secrets as environment variables, not arguments
+- Give them only to the job that needs them
+- Prefer OIDC, so there is no secret at all
+
+Secrets from GitHub's secret store are masked for you. A value you read while the job runs, like Alice's key from Key Vault, you mask yourself with add mask. Pass secrets as environment variables, not command arguments, and give them only to the job that needs them. Best of all, use OpenID Connect, so there is no secret.
 
 ---
 
