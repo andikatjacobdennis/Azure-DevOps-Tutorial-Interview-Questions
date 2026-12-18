@@ -48,7 +48,8 @@ an order of **100** costs **90**.
 | 7 | The discount rules become a package for another team | Azure Artifacts, views, versions |
 | 8 | The app goes to dev, then to prod after an approval | Bicep, environments, approvals, feature flags, rollback |
 | 9 | The code moves to GitHub; every change links back to Boards | GitHub Actions, OpenID Connect, rulesets, AB# links |
-| 10 to 12 | Security, monitoring, agentic DevOps | coming next |
+| 10 | Machines find an old package, a path bug and a pushed key | Dependabot, CodeQL, push protection, shift left |
+| 11 and 12 | Monitoring, agentic DevOps | coming next |
 
 ## The videos
 
@@ -63,7 +64,7 @@ an order of **100** costs **90**.
 | 7 | Packages: Azure Artifacts and GitHub Packages | [07-packages](labs/07-packages.md) | [packages.yml](code/OrderApp/packages.yml), [Checkout](code/Checkout) |
 | 8 | CD, infrastructure as code and deployment strategies | [08-deploy](labs/08-deploy.md) | [infra](code/OrderApp/infra), [deploy.yml](code/OrderApp/templates/deploy.yml) |
 | 9 | GitHub Actions and Azure DevOps together | [09-github](labs/09-github.md) | [workflows](code/OrderApp-GitHub/.github/workflows), [OrderApp on GitHub](https://github.com/andikatjacobdennis/OrderApp) |
-| 10 | Security and compliance | coming soon | |
+| 10 | Security and compliance | [10-security](labs/10-security.md) | [OrderApp-Security-Lab](https://github.com/andikatjacobdennis/OrderApp-Security-Lab) (problems planted on purpose) |
 | 11 | Monitoring with Application Insights and KQL | coming soon | |
 | 12 | Agentic DevOps and the exam recap | coming soon | |
 

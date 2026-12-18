@@ -15,6 +15,7 @@ Back to the [README](README.md).
 - [Video 7: Packages: Azure Artifacts and GitHub Packages](#video-7) (5 questions)
 - [Video 8: CD, infrastructure as code and deployment strategies](#video-8) (6 questions)
 - [Video 9: GitHub Actions and Azure DevOps together](#video-9) (6 questions)
+- [Video 10: Security and compliance](#video-10) (5 questions)
 
 <a id="video-1"></a>
 
@@ -569,6 +570,70 @@ Both work well. GitHub Actions is close to the code, simple, and has a huge Mark
 - Prefer OIDC, so there is no secret at all
 
 Secrets from GitHub's secret store are masked for you. A value you read while the job runs, like Alice's key from Key Vault, you mask yourself with add mask. Pass secrets as environment variables, not command arguments, and give them only to the job that needs them. Best of all, use OpenID Connect, so there is no secret.
+
+<a id="video-10"></a>
+
+## Video 10: Security and compliance
+
+### 51. What is the difference between Dependabot alerts, security updates and version updates?
+
+**In short: Tell, fix, keep current.**
+
+- Alerts: a package has a known problem
+- Security updates: a PR with the first fixed version
+- Version updates: newer versions on a schedule
+- Set in dependabot.yml
+- The pull request still runs your tests
+
+Alerts tell you that a package you use has a known problem. Security updates open a pull request with the first fixed version. Version updates keep every package current on a schedule, set in dependabot dot yml. Every one of these pull requests still runs your build and tests before you merge.
+
+### 52. What is the difference between SAST and SCA?
+
+**In short: Your code, or other people's code.**
+
+- SAST: static analysis of your own code
+- Finds bugs like SQL injection and path traversal
+- SCA: software composition analysis of your packages
+- Finds packages with known problems
+- DAST tests the running app from outside
+
+SAST, static application security testing, reads your own code without running it, and finds bugs like SQL injection or path traversal. CodeQL is SAST. SCA, software composition analysis, checks the packages you use for known problems. Dependabot is SCA. And DAST tests the running app from outside, like an attacker would.
+
+### 53. Someone pushed a real API key to a public repo. What do you do?
+
+**In short: Revoke first.**
+
+- Revoke or rotate the key at once
+- Then remove it from the code and history
+- Check who used it, and when
+- Turn on push protection
+- Use managed identities or Key Vault
+
+Revoke or rotate the key at once. Treat it as stolen: public repos are scanned by attackers within minutes. Then remove it from the code and the history, and check the logs for misuse. To stop it happening again, turn on push protection, and use managed identities or Key Vault instead of keys.
+
+### 54. Where would you add security checks in a CI/CD pipeline?
+
+**In short: Everywhere, as early as possible.**
+
+- Developer PC: IDE warnings, restore audits, pre-commit hooks
+- Push: secret push protection
+- Pull request: CodeQL, dependency review, required checks
+- Build: dependency and container scanning
+- Deploy and run: approvals, Defender for Cloud, monitoring
+
+Everywhere, but as early as possible. On the developer's PC: warnings and package audits. On push: secret push protection. On the pull request: CodeQL and dependency review, as required checks. In the build: dependency and container scanning. And after deployment: approvals, Defender for Cloud, and monitoring.
+
+### 55. What do CVE, CVSS and CWE mean?
+
+**In short: Names and scores for problems.**
+
+- CVE: one known problem in one product
+- GHSA: GitHub's ID for an advisory
+- CVSS: a score from 0 to 10, with the details
+- CWE: a kind of weakness, like path traversal
+- Fix by severity, and by how reachable it is
+
+A CVE is the ID of one known problem in one product. GitHub uses GHSA IDs for its advisories. CVSS is a score from 0 to 10 that shows how bad it is, like 7.5 for our Newtonsoft alert. And a CWE is a kind of weakness, like CWE 22 for path traversal. Fix the most severe, most reachable problems first.
 
 ---
 
