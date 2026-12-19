@@ -2,8 +2,8 @@
 
 Video 2: Azure Boards, metrics and your first AI helper. Free. About 30 minutes.
 
-You need: the `OrderApp` project from lab 1. For task 6: VS Code, Node.js 20 or later, and a GitHub account with
-GitHub Copilot (the free plan is enough).
+You need: the `OrderApp` project from lab 1. For task 6: VS Code and a GitHub account with GitHub Copilot (the free
+plan is enough). The remote MCP server needs an organization connected to Microsoft Entra ID.
 
 ## Tasks
 
@@ -77,36 +77,41 @@ graph LR
 
 ### 6. Copilot and the Azure DevOps MCP server
 
-In VS Code, sign in to GitHub Copilot. In your project folder, create `.vscode/mcp.json`:
+In VS Code, sign in to GitHub Copilot. In your project folder, create `.vscode/mcp.json`. Put your organization's
+name at the end of the URL:
 
 ```json
 {
-  "inputs": [
-    { "id": "ado_org", "type": "promptString", "description": "Azure DevOps organization name" }
-  ],
   "servers": {
-    "ado": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "@azure-devops/mcp", "${input:ado_org}"]
+    "azure-devops": {
+      "type": "http",
+      "url": "https://mcp.dev.azure.com/YourOrganization",
+      "headers": {
+        "X-MCP-Toolsets": "wit,work"
+      }
     }
-  }
+  },
+  "inputs": []
 }
 ```
 
-Click **Start** above `"ado"`, type your organization name, and sign in to Azure DevOps when the browser opens.
+`X-MCP-Toolsets` turns on only the work item tools. Leave the header out to get all of them.
+
 Open Copilot Chat in **Agent** mode and ask:
 
-> List the work items in Sprint 1 of the OrderApp project.
+> In the OrderApp project, show the user story "Add a 10% discount" and its child tasks.
 
-Then:
+The first time, VS Code asks you to sign in with your Microsoft account. Then the server starts, and the codelens
+above `"azure-devops"` says **Running**. Copilot asks before each tool call: read it, then **Allow Once**.
 
-> Add a task "Check the total on the dev website" under the user story "Add a 10% discount", in Sprint 1.
+Then ask:
 
-Copilot shows the tool call and asks before it runs it. Read what it will do (the work item type, title, parent and
-iteration), then **Allow**.
+> Add a task under story #1 called "Check the total on the dev website".
 
-**Expected:** in Boards, the new task is a child of your story, in Sprint 1.
+Use your story's number. Copilot shows the tool call (Manage work items, `add_child`) and asks before it runs it.
+Read what it will do (the parent and the title), then **Allow Once**.
+
+**Expected:** in Boards, the new task is a child of your story.
 
 ## Check yourself
 
@@ -123,8 +128,9 @@ iteration), then **Allow**.
   selected for your team.
 - **The burndown or cycle time widget says there is no data.** Analytics updates every few minutes. Cycle time needs
   at least one closed story.
-- **The MCP server does not start.** Check `node --version` (20 or later). Look at the **Output** panel, choose the
-  MCP server, and read the error.
+- **The MCP server does not start.** Click the codelens above `"azure-devops"`, **Show Output**, and read the error.
+  "Cannot start an MCP server before the session runtime has been created": send Copilot a message first.
+  "Requires authentication": sign in again with the account that is in your organization.
 - **Copilot did something you did not expect.** It only acts after you click **Allow**. Read each tool call first.
   Undo by changing or deleting the work item.
 
