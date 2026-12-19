@@ -12,12 +12,13 @@ steps:
       scriptType: pscore
       scriptLocation: inlineScript
       inlineScript: |
-        $store = az deployment group create --resource-group rg-orderapp-tutorial `
+        $shared = az deployment group create --resource-group rg-orderapp-tutorial `
           --name orderapp-shared --template-file $(Pipeline.Workspace)/infra/shared.bicep `
-          --query properties.outputs.appConfigName.value --output tsv
+          --query properties.outputs --output json | ConvertFrom-Json
         $out = az deployment group create --resource-group rg-orderapp-tutorial `
           --name orderapp-${{ parameters.environmentName }} --template-file $(Pipeline.Workspace)/infra/main.bicep `
-          --parameters environmentName=${{ parameters.environmentName }} appConfigName=$store `
+          --parameters environmentName=${{ parameters.environmentName }} `
+            appConfigName=$($shared.appConfigName.value) appInsightsName=$($shared.appInsightsName.value) `
           --query properties.outputs --output json | ConvertFrom-Json
         Write-Host "Web app: $($out.appName.value)"
         Write-Host "##vso[task.setvariable variable=appName]$($out.appName.value)"

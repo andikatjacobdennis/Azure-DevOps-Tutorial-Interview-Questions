@@ -16,6 +16,7 @@ Back to the [README](README.md).
 - [Video 8: CD, infrastructure as code and deployment strategies](#video-8) (6 questions)
 - [Video 9: GitHub Actions and Azure DevOps together](#video-9) (6 questions)
 - [Video 10: Security and compliance](#video-10) (5 questions)
+- [Video 11: Monitoring with Application Insights and KQL](#video-11) (6 questions)
 
 <a id="video-1"></a>
 
@@ -634,6 +635,82 @@ Everywhere, but as early as possible. On the developer's PC: warnings and packag
 - Fix by severity, and by how reachable it is
 
 A CVE is the ID of one known problem in one product. GitHub uses GHSA IDs for its advisories. CVSS is a score from 0 to 10 that shows how bad it is, like 7.5 for our Newtonsoft alert. And a CWE is a kind of weakness, like CWE 22 for path traversal. Fix the most severe, most reachable problems first.
+
+<a id="video-11"></a>
+
+## Video 11: Monitoring with Application Insights and KQL
+
+### 56. Why would a team use OpenTelemetry instead of a tool's own SDK?
+
+**In short: One standard, many tools.**
+
+- An open standard for traces, metrics and logs
+- The same code works with many monitoring tools
+- No lock-in: change the tool, keep the code
+- Azure Monitor's own distro is built on it
+- Libraries add their own telemetry
+
+OpenTelemetry is an open standard for traces, metrics and logs. The same code works with many monitoring tools, so you can change the tool and keep the code. Azure Monitor's own distro is built on OpenTelemetry. And many libraries already add their own telemetry, like the HTTP client in OrderApp.
+
+### 57. Users say the app is slow. How do you find out why?
+
+**In short: Measure, then follow one call.**
+
+- Performance: which operation is slow, and how often
+- Look at the 95th percentile, not only the average
+- Open a slow sample: the end-to-end transaction
+- Find the slow part: a dependency, or the app itself
+- Then fix it, and check the numbers again
+
+Start in Performance, to find which operation is slow, and how often. Look at the 95th percentile, not only the average, because the average hides slow calls. Open a slow sample, and read the end-to-end transaction. It shows if the time is spent in a dependency, like a database, or in the app itself. Fix that part, then check the numbers again.
+
+### 58. Write a KQL query that shows the five slowest operations in the last day.
+
+**In short: where, summarize, top.**
+
+- requests
+- | where timestamp > ago(1d)
+- | summarize avg(duration), count() by name
+- | top 5 by avg_duration desc
+- percentile(duration, 95) shows the slow tail
+
+Start with the requests table. Where timestamp is greater than ago(1d). Summarize the average duration and the count, by name. Then top 5 by avg_duration, descending. Add percentile(duration, 95) to see the slow tail that the average hides.
+
+### 59. What makes a good alert?
+
+**In short: Act on it, or delete it.**
+
+- Every alert needs an action
+- Alert on what users feel: errors and slow calls
+- Use the right severity, and an action group
+- Link it to a runbook or a work item
+- Review noisy alerts, and fix or remove them
+
+A good alert is one that somebody must act on. Alert on what users feel, like errors and slow calls, not on every small number. Give it the right severity and an action group, so the right people are told. Link it to a runbook or a work item. And review noisy alerts often: fix them, or remove them.
+
+### 60. When would you use a metric alert, and when a log alert?
+
+**In short: Fast numbers, or detailed questions.**
+
+- Metric alert: a number over a threshold
+- Near real time, and cheaper
+- Log alert: a KQL query on a schedule
+- Any question you can write in KQL
+- Start with metrics, add log alerts for the rest
+
+A metric alert watches a number, like CPU or the error count. It is near real time, and cheaper. A log alert runs a KQL query on a schedule. It can answer any question you can write in KQL, like slow calls to one endpoint. Start with metric alerts, and add log alerts for the questions metrics cannot answer.
+
+### 61. What is the difference between monitoring and observability?
+
+**In short: Known questions, or new ones.**
+
+- Monitoring: watch for problems you know about
+- Observability: answer questions you did not plan for
+- Needs rich telemetry: logs, metrics and traces
+- Traces and KQL let you ask new questions
+- SLIs and SLOs set the target
+
+Monitoring watches for problems you already know about, like high CPU. Observability means you can answer new questions, ones you did not plan for, from the data the app sends. That needs rich telemetry: logs, metrics and traces. Service level indicators and objectives set the target, for example: 99 percent of receipts in under one second.
 
 ---
 
