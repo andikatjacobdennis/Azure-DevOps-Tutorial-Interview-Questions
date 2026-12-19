@@ -1,6 +1,6 @@
 # Azure DevOps interview questions
 
-Every question below is asked, and answered, in the video series. Each answer has the short points to say first, then the full answer in plain words. Questions for later videos are added as each video comes out.
+Every question below is asked, and answered, in the video series. Each answer has the short points to say first, then the full answer in plain words..
 
 Back to the [README](README.md).
 
