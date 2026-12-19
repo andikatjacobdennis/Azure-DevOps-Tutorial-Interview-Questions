@@ -50,7 +50,7 @@ an order of **100** costs **90**.
 | 9 | The code moves to GitHub; every change links back to Boards | GitHub Actions, OpenID Connect, rulesets, AB# links |
 | 10 | Machines find an old package, a path bug and a pushed key | Dependabot, CodeQL, push protection, shift left |
 | 11 | A slow request is found, an alert fires, and a bug is filed | Application Insights, KQL, alerts, OpenTelemetry |
-| 12 | Agentic DevOps | coming next |
+| 12 | An AI agent fixes a bug, and a person reviews and merges it | agentic DevOps, MCP servers, Copilot, exam recap |
 
 ## The videos
 
@@ -67,7 +67,7 @@ an order of **100** costs **90**.
 | 9 | GitHub Actions and Azure DevOps together | [09-github](labs/09-github.md) | [workflows](code/OrderApp-GitHub/.github/workflows), [OrderApp on GitHub](https://github.com/andikatjacobdennis/OrderApp) |
 | 10 | Security and compliance | [10-security](labs/10-security.md) | [OrderApp-Security-Lab](https://github.com/andikatjacobdennis/OrderApp-Security-Lab) (problems planted on purpose) |
 | 11 | Monitoring with Application Insights and KQL | [11-monitoring](labs/11-monitoring.md) | [shared.bicep](code/OrderApp/infra/shared.bicep), [traffic.ps1](code/OrderApp/tools/traffic.ps1) |
-| 12 | Agentic DevOps and the exam recap | coming soon | |
+| 12 | Agentic DevOps and the exam recap | [12-agentic](labs/12-agentic.md) | [copilot-instructions.md](code/OrderApp-GitHub/.github/copilot-instructions.md), [mcp.json](code/OrderApp-GitHub/.vscode/mcp.json) |
 
 Each video's YouTube description has the chapters, and links back here.
 

@@ -17,6 +17,7 @@ Back to the [README](README.md).
 - [Video 9: GitHub Actions and Azure DevOps together](#video-9) (6 questions)
 - [Video 10: Security and compliance](#video-10) (5 questions)
 - [Video 11: Monitoring with Application Insights and KQL](#video-11) (6 questions)
+- [Video 12: Agentic DevOps and the exam recap](#video-12) (6 questions)
 
 <a id="video-1"></a>
 
@@ -711,6 +712,75 @@ A metric alert watches a number, like CPU or the error count. It is near real ti
 - SLIs and SLOs set the target
 
 Monitoring watches for problems you already know about, like high CPU. Observability means you can answer new questions, ones you did not plan for, from the data the app sends. That needs rich telemetry: logs, metrics and traces. Service level indicators and objectives set the target, for example: 99 percent of receipts in under one second.
+
+<a id="video-12"></a>
+
+## Video 12: Agentic DevOps and the exam recap
+
+### 62. What is the difference between an AI assistant and an AI agent?
+
+**In short: An agent does the steps itself.**
+
+- Assistant: you ask, it answers, you do the work
+- Agent: you give it a goal, and it does the steps
+- It plans, uses tools, checks the result, and tries again
+- A person sets the rules and approves the result
+
+An assistant answers a question, and then you do the work. An agent gets a goal and works in a loop: it reads the context, plans the next step, acts with a tool, checks the result, and repeats until it is done. In the video, Copilot in agent mode read bug 16, changed the code, ran the tests and opened a pull request. A common mistake is to think an agent needs no person: a person still sets the rules and approves the result.
+### 63. What does an AI agent need before it works on your repository?
+
+**In short: Instructions, skills, permissions, guard rails and branch rules.**
+
+- Instructions: how this project builds, tests and names things
+- Skills: extra knowledge for one kind of task
+- Permissions: what it may do alone, and what needs a yes
+- Guard rails: required checks it cannot skip
+- Branch rules: its own branch and a pull request
+
+Treat an agent like a very fast new team member who does not know the project. In the video, `.github/copilot-instructions.md` says how to build and test, that every bug fix needs a test, and which files it must not touch. Manual permissions make it ask before each command and tool call, and the ruleset on `main` makes its change go through a pull request with the required build. A common mistake is to give an agent a token with write access to everything.
+### 64. What is an MCP server, and why limit its tools?
+
+**In short: A set of tools an agent can call. Fewer tools, less risk.**
+
+- MCP: Model Context Protocol, an open standard
+- An MCP server gives an agent tools, such as "read a work item"
+- Azure DevOps MCP server: work items, repos, pipelines
+- GitHub MCP server: branches, files, pull requests
+- Turn on only the toolsets the task needs
+
+The Model Context Protocol is an open standard that lets an AI agent call tools. In the video, `X-MCP-Toolsets` turned on only the work item tools of the Azure DevOps server, and only the repository and pull request tools of the GitHub server. Fewer tools means the agent picks the right one more often, and can do less damage. A common mistake is to turn on every toolset "just in case".
+### 65. When would you use the Copilot coding agent, and when agent mode in your editor?
+
+**In short: Cloud and asynchronous, or local and interactive.**
+
+- Coding agent: works in the cloud, on a GitHub Actions computer
+- Start it from an issue, a work item in Boards, or chat
+- It opens a draft pull request; needs a paid Copilot plan
+- Agent mode: works in VS Code, on your computer, while you watch
+- Works on the free plan, with MCP servers
+
+The Copilot coding agent works on its own in the cloud. You assign it an issue, or send it a work item from Azure Boards, and later you review its draft pull request; `copilot-setup-steps.yml` prepares its computer, and its session log shows every step. Agent mode works in your editor while you watch, and you allow each step. In the video, Boards answered "Forbidden" because the account had the free plan, so agent mode with MCP servers did the same fix. A common mistake is to skip the review because "the agent ran the tests".
+### 66. An agent's pull request breaks production. Who is responsible?
+
+**In short: The people who approved and merged it.**
+
+- An agent is a tool, not a team member with duties
+- The reviewer who merged it owns the change
+- Treat agent code like any other code
+- The pull request, checks and audit log show what happened
+
+An agent is a tool. The person who reviewed and merged the change owns it, just like code from a new team member. So agent code gets the same required checks and the same review: does it fix the bug and only the bug, is there a good test, did it touch files it should not, did it add secrets, packages or permissions? A common mistake is to trust a pull request because the checks are green.
+### 67. How do you stop an AI agent from doing damage?
+
+**In short: Limit what it can do, and check what it did.**
+
+- Least privilege: only the tools and access it needs
+- Its own branch and a pull request, never a push to main
+- Required checks and a human review before merge
+- Instructions say what it must not touch
+- Logs and audit trails show every step
+
+Give an agent only the tools and access the task needs, and read-only access where you can. It works on its own branch and opens a pull request; required checks and a person review it. Instructions list the files it must not change, such as workflows and infrastructure. Secrets stay in Key Vault, never in a prompt. And logs show every step, so you can see what went wrong. A common mistake is to give the agent a personal access token with full access.
 
 ---
 

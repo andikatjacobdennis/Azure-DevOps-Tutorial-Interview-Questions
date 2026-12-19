@@ -22,7 +22,7 @@ Back to the [README](README.md).
 AI (GitHub Copilot, MCP servers and agents) appears in every area except security and compliance. In the series it
 starts in video 2 and comes back in videos 5, 6 and 12.
 
-## Topic by topic (videos 1 to 7)
+## Topic by topic
 
 | Topic | Video | Lab |
 | --- | :---: | --- |
@@ -47,5 +47,24 @@ starts in video 2 and comes back in videos 5, 6 and 12.
 | Feeds, views, upstream sources, feed permissions | 7 | [07](labs/07-packages.md) |
 | Semantic and calendar versioning | 7 | [07](labs/07-packages.md) |
 | Pipeline artifacts and packages; GitHub Packages | 7 | [07](labs/07-packages.md) |
-
-Videos 8 to 12 are added here as they come out.
+| Infrastructure as code with Bicep | 8 | [08](labs/08-deploy.md) |
+| Multi-stage CD: environments, approvals and checks | 8 | [08](labs/08-deploy.md) |
+| Feature flags with App Configuration | 8 | [08](labs/08-deploy.md) |
+| Deployment strategies: blue-green, canary, slots; roll back | 8 | [08](labs/08-deploy.md) |
+| GitHub Actions: workflows, reusable workflows, GITHUB_TOKEN permissions | 9 | [09](labs/09-github.md) |
+| OpenID Connect from GitHub to Azure (no secret) | 9 | [09](labs/09-github.md) |
+| Rulesets and required status checks | 9 | [09](labs/09-github.md) |
+| Azure Boards with GitHub: AB# links; Azure Pipelines with GitHub code | 9 | [09](labs/09-github.md) |
+| Shift left; dependency scanning with Dependabot | 10 | [10](labs/10-security.md) |
+| Code scanning with CodeQL | 10 | [10](labs/10-security.md) |
+| Secret scanning and push protection | 10 | [10](labs/10-security.md) |
+| CVE, CVSS and CWE; GitHub Advanced Security for Azure DevOps | 10 | [10](labs/10-security.md) |
+| Azure Monitor, Log Analytics and Application Insights | 11 | [11](labs/11-monitoring.md) |
+| OpenTelemetry; requests, dependencies and traces | 11 | [11](labs/11-monitoring.md) |
+| KQL queries and charts | 11 | [11](labs/11-monitoring.md) |
+| Metric and log alerts, action groups; alerts that become work items | 11 | [11](labs/11-monitoring.md) |
+| Agents: the agent loop, instructions, permissions and guard rails | 12 | [12](labs/12-agentic.md) |
+| Azure DevOps and GitHub MCP servers | 12 | [12](labs/12-agentic.md) |
+| Copilot agent mode and the Copilot coding agent | 12 | [12](labs/12-agentic.md) |
+| GitHub Agentic Workflows and Azure SRE Agent (explained) | 12 | |
+| Reviewing an agent's pull request | 12 | [12](labs/12-agentic.md) |
